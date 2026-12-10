@@ -76,6 +76,7 @@ box('Abre la aplicación',['https://jorgeoswaldoc.github.io/offline-pdf-maker/',
 page('Primeros pasos','Acceso y navegación');
 heading('Instalar o abrir');
 para('Abre el enlace de la portada. En Android usa la opción de instalación del navegador. En iPhone abre la página en Safari y selecciona Compartir y después Añadir a pantalla de inicio.');
+para('En la app instalada, la cabecera reserva espacio para la barra de estado del teléfono. El título, el menú y la flecha de regreso permanecen accesibles al desplazarte. Para recibir una corrección, abre con conexión, recarga y vuelve a abrir la app.');
 heading('Crear y abrir fichas');
 bullet('Elige una colección. Si está vacía, usa el botón para crear la primera ficha; después utiliza el botón +.');
 bullet('Abre una tarjeta para revisar sus datos. La flecha del encabezado vuelve a la colección o al selector.');

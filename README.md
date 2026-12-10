@@ -96,6 +96,7 @@ HTTP por IP de LAN permite revisar formularios y exportaciones; el navegador pue
 
 ## Versión actual
 
+- Cabeceras opacas que respetan la barra de estado en la app instalada, con títulos largos ajustados a la pantalla y controles accesibles al desplazarse.
 - Cinco colecciones: Cuevas (café), Radón en Casas (amarillo), Agua físicoquímico (azul), Parámetros de Emergencia (verde) y Close Chamber (rojo).
 - Propiedades de agua, dosimetría y evidencia fotográfica integradas en formularios y exportaciones.
 - Entrada numérica con signos y punto decimal visible, tanto en campos iniciales como en filas nuevas.
