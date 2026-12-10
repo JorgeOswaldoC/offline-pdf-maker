@@ -2,21 +2,25 @@
  * Service Worker — cache-first strategy
  * Pre-caches all app assets on install
  */
-const CACHE_NAME = 'ficha-medicion-v65';
+const CACHE_NAME = 'ficha-medicion-v73';
 
 const ASSETS = [
   './',
   './index.html',
   './manifest.json',
-  './css/styles.css?v=60',
-  './js/app.js?v=64',
+  './Manual-Ficharium.pdf?v=73',
+  './css/styles.css?v=73',
+  './js/app.js?v=73',
   './js/db.js?v=45',
   './js/radon-calculation.js?v=62',
-  './js/pdf.js?v=58',
+  './js/pdf.js?v=70',
   './js/experiments.js?v=56',
   './js/pdf-preview.js?v=1',
-  './js/close-chamber.js?v=58',
+  './js/close-chamber.js?v=70',
   './js/xlsx.js',
+  './js/water.js?v=70',
+  './js/decimal-input.js?v=71',
+  './js/evidence.js?v=1',
   './js/libs/jspdf.umd.min.js',
   './js/libs/jspdf.plugin.autotable.min.js',
   './icons/icon-ficharium.png',

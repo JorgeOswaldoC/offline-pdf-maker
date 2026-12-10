@@ -249,11 +249,23 @@ const PDFGen = (() => {
     doc.setTextColor(...COLORS.titleText);
     doc.setFontSize(13);
     doc.setFont('helvetica', 'bold');
-    doc.text(ficha.tipo === 'radon' ? 'FICHA DE MEDICIÓN DE CONCENTRACIÓN DE RADÓN' : 'FICHA DE VARIABLES Y EQUIPOS DE MEDICIÓN EN CUEVAS', pageW / 2, y + 9.5, { align: 'center' });
+    doc.text(ficha.tipo === 'water' ? 'FICHA DE AGUA - PROPIEDADES FISICOQUÍMICAS' : ficha.tipo === 'radon' ? 'FICHA DE MEDICIÓN DE CONCENTRACIÓN DE RADÓN' : 'FICHA DE VARIABLES Y EQUIPOS DE MEDICIÓN EN CUEVAS', pageW / 2, y + 9.5, { align: 'center' });
     y += 14 + 4;
 
     // ---- FIRST SECTIONS ----
-    if (ficha.tipo === 'radon') {
+    if (ficha.tipo === 'water') {
+      sectionHeader('1. Datos de muestra');
+      autoTable([
+        [labelCell('Nombre muestra'), {content:ficha.nombreMuestra || '—', colSpan:3}],
+        [labelCell('Lugar'), {content:ficha.lugar || '—', colSpan:3}],
+        [labelCell('Latitud'),valueCell(ficha.latitud || '—'),labelCell('Longitud'),valueCell(ficha.longitud || '—')],
+        [labelCell('Altura'),valueCell(WaterFields.withUnit(ficha.altura,'m.s.n.m')),labelCell('Tipo de muestra'),valueCell(ficha.tipoMuestra)],
+        [labelCell('Estado del agua'),valueCell(ficha.estadoAgua),labelCell('Tipo de medición'),valueCell(ficha.tipoMedicion)],
+        [labelCell('Fecha de la medida'),valueCell(formatDate(ficha.fecha)),labelCell('Hora de la medida'),valueCell(ficha.horaInicio)],
+      ]);
+      sectionHeader('2. Variables de medición');
+      autoTable(WaterFields.rows(ficha).map(([label,value])=>[labelCell(label),valueCell(value)]),{0:{cellWidth:65},1:{cellWidth:'auto'}});
+    } else if (ficha.tipo === 'radon') {
       checkPageBreak(78);
       sectionHeader('1. Datos Generales');
       autoTable([
@@ -311,9 +323,9 @@ const PDFGen = (() => {
         [ labelCell('Código del electreto'), { content: ficha.codigoElectreto || '—', colSpan: 3 } ],
         [ labelCell('Fecha inicial'), valueCell(formatDate(ficha.fecha)), labelCell('Fecha final'), valueCell(formatDate(ficha.fechaFin)) ],
         [ labelCell('Hora de inicio'), valueCell(formatTime(ficha.horaInicio)), labelCell('Hora de fin'), valueCell(formatTime(ficha.horaFin)) ],
-        [ labelCell('Voltaje inicial'), valueCell(ficha.voltajeInicial), labelCell('Voltaje final'), valueCell(ficha.voltajeFinal) ],
-        [ labelCell('Fondo gamma [µSv/h]'), valueCell(ficha.fondoGamma), labelCell('Duración [días]'), valueCell(RadonCalc.durationDays(ficha.fecha, ficha.horaInicio, ficha.fechaFin, ficha.horaFin)?.toFixed(3)) ],
-        [ labelCell('Concentración [Bq/m³]'), valueCell(RadonCalc.calculate(ficha.tipoElectreto, ficha.fecha, ficha.horaInicio, ficha.fechaFin, ficha.horaFin, ficha.voltajeInicial, ficha.voltajeFinal, ficha.fondoGamma, ficha.altura)?.concentration), labelCell('± Error absoluto [Bq/m³]'), valueCell(RadonCalc.calculate(ficha.tipoElectreto, ficha.fecha, ficha.horaInicio, ficha.fechaFin, ficha.horaFin, ficha.voltajeInicial, ficha.voltajeFinal, ficha.fondoGamma, ficha.altura)?.absoluteError) ],
+        [ labelCell('Voltaje inicial'), valueCell(WaterFields.withUnit(ficha.voltajeInicial,'volt')), labelCell('Voltaje final'), valueCell(WaterFields.withUnit(ficha.voltajeFinal,'volt')) ],
+        [ labelCell('Fondo gamma'), valueCell(WaterFields.withUnit(ficha.fondoGamma,'µSv/h')), labelCell('Duración'), valueCell(WaterFields.withUnit(RadonCalc.durationDays(ficha.fecha, ficha.horaInicio, ficha.fechaFin, ficha.horaFin)?.toFixed(3),'días')) ],
+        [ labelCell('Concentración'), valueCell(WaterFields.withUnit(RadonCalc.calculate(ficha.tipoElectreto, ficha.fecha, ficha.horaInicio, ficha.fechaFin, ficha.horaFin, ficha.voltajeInicial, ficha.voltajeFinal, ficha.fondoGamma, ficha.altura)?.concentration.toFixed(3),'Bq/m³')), labelCell('± Error absoluto'), valueCell(WaterFields.withUnit(RadonCalc.calculate(ficha.tipoElectreto, ficha.fecha, ficha.horaInicio, ficha.fechaFin, ficha.horaFin, ficha.voltajeInicial, ficha.voltajeFinal, ficha.fondoGamma, ficha.altura)?.absoluteError.toFixed(3),'Bq/m³')) ],
         [ labelCell('Tipo de espacio'), { content: spaceType, colSpan: 3 } ],
         [ labelCell('Piso de medición'), { content: measurementFloor, colSpan: 3 } ],
       ]);
@@ -326,13 +338,14 @@ const PDFGen = (() => {
         [ labelCell('Provincia'), valueCell(ficha.provincia), labelCell('Cantón'), valueCell(ficha.canton) ],
         [ labelCell('Fecha de inicio'), valueCell(formatDate(ficha.fecha)), labelCell('Fecha de fin'), valueCell(formatDate(ficha.fechaFin)) ],
         [ labelCell('Hora de inicio'), valueCell(formatTime(ficha.horaInicio)), labelCell('Hora de fin'), valueCell(formatTime(ficha.horaFin)) ],
-        [ labelCell('Agua'), ynCell(aguaVal), labelCell('Tipo'), valueCell(ficha.agua === 'si' ? aguaTipoSummary(ficha) : '—') ],
         [ labelCell('Sección transversal'), { content: ficha.seccionTransversal || '—', colSpan: 3 } ],
+        [labelCell('Agua (presencia)'),ynCell(aguaVal),{content:'',colSpan:2}],
+        ...(ficha.agua === 'si' ? [[{content:'AGUA · Tipo y propiedades fisicoquímicas',colSpan:4,styles:{fillColor:[230,244,250],fontStyle:'bold'}}],[labelCell('Tipo de agua'),{content:aguaTipoSummary(ficha),colSpan:3}],...WaterFields.rows(ficha).map(([label,value])=>[labelCell(label),{content:value,colSpan:3}])] : []),
       ]);
     }
 
     // ---- PARAMETERS ----
-    if (ficha.tipo !== 'radon') {
+    if (!['radon','water'].includes(ficha.tipo)) {
       checkPageBreak(50);
       sectionHeader('2. Medición de parámetros ambientales');
 
@@ -344,6 +357,7 @@ const PDFGen = (() => {
       ]);
     }
 
+    if (ficha.tipo !== 'water') {
     // ---- IONIZING RADIATION EQUIPMENT ----
     checkPageBreak(50);
     sectionHeader(ficha.tipo === 'radon' ? '4. Equipos adicionales de medición de radiación ionizante' : '3. Equipos de radiación ionizante');
@@ -356,15 +370,17 @@ const PDFGen = (() => {
       ]);
     } else {
       autoTable([
-        [ labelCell('GammaScout'), ynCell(eq.gammaScout), labelCell('Dosímetros'), ynCell(eq.dosimetros) ],
-        [ labelCell('AlphaE'), ynCell(eq.alphaE), labelCell('SaphyRAD'), ynCell(eq.saphyRad) ],
-        [ labelCell('Protección contra la humedad'), valueCell([eq.alphaEFundaProtectora === true ? 'Funda protectora' : '', eq.alphaEDesecante === true ? 'Desecante' : ''].filter(Boolean).join(', ') || '—', 3) ],
-        [ labelCell('Sonda SaphyRAD'), { content: eq.saphyRad === true ? (eq.saphyRadSonda || '—') : '—', colSpan: 3 } ],
+        [labelCell('GammaScout'), ynCell(eq.gammaScout), {content:''}, {content:''}],
+        [labelCell('Dosímetros'), ynCell(eq.dosimetros), labelCell('Valor final'), valueCell(eq.dosimetros === true ? WaterFields.withUnit(ficha.dosimetroValor, ficha.dosimetroUnidad || 'µSv') : '—')],
+        [labelCell('AlphaE'), ynCell(eq.alphaE), labelCell('Protección contra la humedad'), valueCell(eq.alphaE === true ? ([eq.alphaEFundaProtectora === true ? 'Funda protectora' : '', eq.alphaEDesecante === true ? 'Desecante' : ''].filter(Boolean).join(', ') || '—') : '—')],
+        [labelCell('SaphyRAD'), ynCell(eq.saphyRad), labelCell('Sonda'), valueCell(eq.saphyRad === true ? eq.saphyRadSonda || '—' : '—')],
       ]);
     }
 
+    }
+
     // ---- ADDITIONAL EQUIPMENT ----
-    if (ficha.tipo !== 'radon') {
+    if (!['radon','water'].includes(ficha.tipo)) {
       checkPageBreak(28);
       sectionHeader('4. Equipos adicionales');
 
@@ -377,7 +393,7 @@ const PDFGen = (() => {
 
     // ---- OBSERVATIONS ----
     checkPageBreak(36);
-    sectionHeader('5. Observaciones y/o notas', COLORS.sec5Bg);
+    sectionHeader(ficha.tipo === 'water' ? '3. Observaciones y/o notas' : '5. Observaciones y/o notas', COLORS.sec5Bg);
 
     const obsText = ficha.observaciones || '(Sin observaciones)';
     const obsLines = doc.splitTextToSize(obsText, contentW - 8);
@@ -460,7 +476,9 @@ const PDFGen = (() => {
     }
 
     let filename;
-    if (ficha.tipo === 'radon') {
+    if (ficha.tipo === 'water') {
+      filename = `Agua_${safeFilenamePart(ficha.nombreMuestra,'Muestra')}_${ficha.fecha || 'sin-fecha'}.pdf`;
+    } else if (ficha.tipo === 'radon') {
       const date = ficha.fecha || new Date().toISOString().substring(0, 10);
       const parts = [
         safeFilenamePart(ficha.canton, 'SinCanton'),
@@ -517,5 +535,5 @@ const PDFGen = (() => {
     return { dataUrl, width: canvas.width, height: canvas.height, format };
   }
 
-  return { generate };
+  return { generate, prepareImageForPdf };
 })();

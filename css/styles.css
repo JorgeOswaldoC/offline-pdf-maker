@@ -1082,15 +1082,17 @@ body {
 .type-card:focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; }
 .type-art { height: 92px; width: 100%; display: flex; align-items: center; justify-content: center; margin-bottom: 14px; border-radius: 12px; }
 .type-art svg { width: 112px; height: 82px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
-.cave-art { color: #54b6e8; background: linear-gradient(135deg, rgba(74,158,255,.16), rgba(0,176,240,.06)); }
-.cave-art svg path:first-child { fill: rgba(74,158,255,.12); }
+.cave-art { color: #b8895e; background: linear-gradient(135deg, rgba(184,137,94,.19), rgba(115,77,44,.08)); }
+.cave-card .type-action { color: #b8895e; }
+.cave-art .cave-rock { fill: rgba(184,137,94,.22); }
+.cave-art .cave-entrance { fill: var(--bg); }
 .radon-art { color: var(--warning); background: linear-gradient(135deg, rgba(251,191,36,.15), rgba(248,113,113,.06)); }
 .radon-art svg circle:first-child { fill: currentColor; stroke: none; }
 .radon-art svg path { fill: currentColor; stroke: none; }
 .experiment-art { color: #4ade80; background: linear-gradient(135deg, rgba(74,222,128,.15), rgba(0,176,240,.06)); }
 .experiment-launch-card .type-action { color: #4ade80; }
-.chamber-art { color: #b8a1ff; background: linear-gradient(135deg, rgba(184,161,255,.17), rgba(74,158,255,.06)); }
-.chamber-launch-card .type-action { color: #b8a1ff; }
+.chamber-art { color: #c35162; background: linear-gradient(135deg, rgba(165,45,67,.22), rgba(195,81,98,.07)); }
+.chamber-launch-card .type-action { color: #e58a9a; }
 .chamber-table-scroll { overflow-x: auto; max-width: 100%; }
 .chamber-table { border-collapse: collapse; font-size: 13px; }
 .chamber-table th, .chamber-table td { padding: 6px; border: 1px solid var(--border); min-width: 110px; text-align: left; }
@@ -1439,4 +1441,47 @@ input[type="time"] {
 ::-webkit-scrollbar-thumb {
   background: var(--border);
   border-radius: 3px;
+}
+
+/* Physicochemical measurements and dependent equipment controls. */
+.value-unit { display:flex; align-items:center; gap:10px; }
+.value-unit input { flex:1; min-width:0; }
+.value-unit select { flex:0 0 86px; width:86px; }
+.value-unit .unit-symbol { white-space:nowrap; min-width:44px; }
+.physicochemical-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+.water-subsection { border-left:3px solid var(--accent, #00b69e); padding:12px; margin-top:14px; background:rgba(0,182,158,.05); }
+.water-subsection h3 { font-size:14px; margin:0 0 14px; }
+#agua-tipo-field.visible { border-left:3px solid #4ba8d6; padding-left:14px; }
+.equipment-row { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:14px; padding:12px 0; align-items:start; border-bottom:1px solid var(--border, #ddd); }
+.equipment-row .conditional-field { margin:0; }
+.water-art { color: #54b6e8; }
+.water-art svg { fill:none; stroke:currentColor; stroke-width:3; stroke-linecap:round; stroke-linejoin:round; }
+.form-screen[data-type="water"] .section-title { text-transform:uppercase; }
+[hidden] { display:none !important; }
+@media(max-width:480px) { .physicochemical-fields { grid-template-columns:1fr; } .equipment-row { gap:10px; } .equipment-row .toggle-grid { grid-template-columns:1fr; } }
+.physicochemical-fields label { text-transform:none; }
+.water-art { background:linear-gradient(135deg,rgba(74,158,255,.16),rgba(0,176,240,.06)); }
+
+/* Cave cards: 496px observed width × 1.25 = 620px, plus 48px outer padding. */
+@media (min-width: 600px) {
+  .form-screen[data-type="cave"] .form-content {
+    width: 100%;
+    max-width: 668px;
+  }
+}
+
+.form-screen[data-type="cave"] select[name="dosimetroUnidad"] {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%238899aa' stroke-width='1.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  padding-right: 30px;
+}
+
+/* Keep export actions close to the final card, with room below the buttons. */
+.form-screen:is([data-type="cave"], [data-type="water"]) .form-content {
+  flex: 0 0 auto;
+  padding-bottom: 16px;
+}
+.form-screen:is([data-type="cave"], [data-type="water"]) .form-actions {
+  padding-bottom: calc(40px + var(--safe-bottom));
 }

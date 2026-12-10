@@ -46,12 +46,19 @@
     return `${d} ${months[parseInt(m)-1]} ${y}`;
   }
 
+  const collectionName = type => ({cave:'Cuevas', radon:'Radón en Casas', water:'Agua físicoquímico'}[type] || 'Cuevas');
+
   function isFichaComplete(ficha) {
+    if (ficha.tipo === 'water') return WaterFields.isComplete(ficha);
     return ficha.tipo === 'radon'
       ? !!(ficha.nombresCompletos && ficha.provincia && ficha.canton && ficha.parroquia
         && ficha.numeroCuadra && ficha.latitud && ficha.longitud && ficha.altura !== '' && ficha.altura != null && ficha.tipoElectreto && ficha.codigoElectreto && ficha.fecha
-        && ficha.fechaFin && ficha.horaInicio && ficha.horaFin && hasValidGammaBackground(ficha) && hasValidMeasurementDates(ficha) && hasValidVoltageRange(ficha))
-      : !!(ficha.cueva && ficha.provincia && ficha.canton && ficha.punto && ficha.fecha && ficha.horaInicio);
+        && ficha.fechaFin && ficha.horaInicio && ficha.horaFin && hasValidGammaBackground(ficha) && hasValidMeasurementDates(ficha) && hasValidVoltageRange(ficha) && hasValidCoordinates(ficha))
+      : !!(ficha.cueva && ficha.provincia && ficha.canton && ficha.punto && ficha.fecha && ficha.horaInicio && ficha.horaFin && (ficha.equiposRadiacion?.dosimetros !== true || (String(ficha.dosimetroValor ?? '').trim() !== '' && Number.isFinite(Number(ficha.dosimetroValor)) && Number(ficha.dosimetroValor) >= 0 && ['µSv','mSv'].includes(ficha.dosimetroUnidad))));
+  }
+
+  function hasValidCoordinates(ficha) {
+    return ['latitud','longitud','altura'].every(key => Number.isFinite(DecimalInput.parse(ficha[key])));
   }
 
   function hasValidVoltageRange(ficha) {
@@ -138,6 +145,8 @@
   // Main Render
   // =========================================
   async function render() {
+    if (currentFichaId && document.querySelector('.form-screen')) await autoSave();
+    currentFichaId = null;
     const { path, params } = getRoute();
     const protectedExperimentRoutes = ['experiments', 'experiment', 'experiment-matrix', 'experiment-mortality'];
     if (protectedExperimentRoutes.includes(path) && !Experiments.hasAccess()) {
@@ -181,12 +190,16 @@
         <section class="start-intro"><svg class="start-intro-logo" viewBox="0 0 120 110" role="img" aria-label="Logo de Ficharium"><rect x="36" y="8" width="66" height="70" rx="3" fill="#f7f0e2"/><rect x="29" y="15" width="66" height="70" rx="3" fill="#e7e0d6"/><rect x="22" y="22" width="66" height="70" rx="3" fill="#f7f0e2"/><path d="M17 42h27l8 9h52c5 0 8 3 8 8v33c0 6-3 9-9 9H17c-6 0-9-3-9-9V51c0-6 3-9 9-9Z" fill="#00b69e"/><rect x="15" y="47" width="22" height="7" rx="3" fill="#ff8626"/><path d="M80 25h6v6h-6z" fill="#ff8626"/><path d="M80 31h6v6h-6z" fill="#ffca2c"/><path d="M80 37h6v6h-6z" fill="#83b82e"/><path d="M80 43h6v6h-6z" fill="#4ba8d6"/></svg><h1>¿Qué vas a registrar?</h1><p>Elige el tipo de ficha para empezar tu trabajo.</p></section>
         <section class="type-grid" aria-label="Tipo de ficha">
           <button class="type-card cave-card" data-type="cave">
-            <span class="type-art cave-art" aria-hidden="true"><svg viewBox="0 0 100 80"><path d="M8 72 Q18 50 26 36 Q34 19 50 12 Q66 19 74 36 Q82 50 92 72Z"/><path d="M34 72 Q38 54 50 43 Q62 54 66 72Z"/><path d="M18 56 Q33 47 50 49 Q67 47 82 56"/></svg></span>
+            <span class="type-art cave-art" aria-hidden="true"><svg viewBox="0 0 100 80"><path class="cave-rock" d="M8 71 14 54 12 43 21 26 36 14 53 11 71 18 84 32 91 51 94 71Z"/><path class="cave-entrance" d="M29 71 30 52Q32 33 49 28Q66 30 70 47L74 71Z"/><path d="M21 26 32 32 38 19M71 18 61 30M84 32 72 41M14 54 29 57M91 51 73 55"/></svg></span>
             <span class="type-name">Cuevas</span><span class="type-copy">Exploración y mediciones subterráneas</span><span class="type-action">Abrir fichas</span>
           </button>
           <button class="type-card radon-card" data-type="radon">
             <span class="type-art radon-art" aria-hidden="true"><svg viewBox="0 0 100 80"><circle cx="50" cy="40" r="4.5"/><path d="M46 31 37 15 A28 28 0 0 1 63 15 L54 31 A10 10 0 0 0 46 31Z"/><path d="M46 31 37 15 A28 28 0 0 1 63 15 L54 31 A10 10 0 0 0 46 31Z" transform="rotate(120 50 40)"/><path d="M46 31 37 15 A28 28 0 0 1 63 15 L54 31 A10 10 0 0 0 46 31Z" transform="rotate(240 50 40)"/><circle cx="50" cy="40" r="34"/></svg></span>
             <span class="type-name">Radón en Casas</span><span class="type-copy">Registro de sitios y medición de radón</span><span class="type-action">Abrir fichas</span>
+          </button>
+          <button class="type-card water-card" data-type="water">
+            <span class="type-art water-art" aria-hidden="true"><svg viewBox="0 0 100 80"><path d="M26 9h48M30 9v58q0 5 5 5h30q5 0 5-5V9M30 40q10-6 20 0t20 0M57 22h12M57 32h12M57 52h12M57 62h12"/><path d="M44 17q-12 15 0 15t0-15Z"/></svg></span>
+            <span class="type-name">Agua físicoquímico</span><span class="type-copy">Muestras y propiedades fisicoquímicas del agua</span><span class="type-action">Abrir fichas</span>
           </button>
           <button class="type-card experiment-launch-card" data-experiments>
             <span class="type-art experiment-art" aria-hidden="true"><svg viewBox="0 0 100 80"><path d="M50 68V39"/><path d="M50 51C27 51 18 39 20 17c21-2 34 8 30 34Z"/><path d="M50 58c2-19 14-28 31-26 0 18-9 28-31 30Z"/><path d="M28 24c8 8 14 16 20 27M73 38c-9 5-16 12-22 22"/></svg></span>
@@ -206,7 +219,7 @@
   }
 
   function renderAbout() {
-    const url = `https://jorgeoswaldoc.github.io/offline-pdf-maker/Manual-Ficharium.pdf?v=${Date.now()}`;
+    const url = new URL('Manual-Ficharium.pdf?v=73', document.baseURI).href;
     const app = document.getElementById('app');
     app.innerHTML = `<main class="about-screen"><header class="experiment-header"><button class="btn-icon collection-back" type="button" data-about-back aria-label="Volver a la página principal">←</button><div class="experiment-header-copy"><div class="experiment-title">Sobre Ficharium</div><div class="header-subtitle">Manual de uso</div></div><a class="btn btn-ghost btn-sm" href="${url}" target="_blank" rel="noopener noreferrer">Abrir PDF</a></header><iframe class="about-document" src="${url}" title="Manual de Ficharium"></iframe></main>`;
     app.querySelector('[data-about-back]').addEventListener('click', () => navigate('start'));
@@ -216,7 +229,7 @@
   // Home Screen
   // =========================================
   async function renderHome(type = 'cave') {
-    type = type === 'radon' ? 'radon' : 'cave';
+    type = ['radon', 'water'].includes(type) ? type : 'cave';
     currentFichaId = null;
     const fichas = (await DB.getAllFichas()).filter(f => (f.tipo || 'cave') === type);
     // Sort by updatedAt desc
@@ -228,15 +241,15 @@
         <header class="app-header">
           <button class="btn-icon collection-back" id="collection-switch" aria-label="Cambiar tipo de ficha" title="Cambiar tipo de ficha">←</button>
           <div class="header-title">
-            Fichas de ${type === 'radon' ? 'Radón en Casas' : 'Cuevas'}
-            <div class="header-subtitle">App de campo — ${type === 'radon' ? 'medición de radón en casas' : 'exploración subterránea'}</div>
+            Fichas de ${collectionName(type)}
+            <div class="header-subtitle">App de campo — ${type === 'water' ? 'propiedades fisicoquímicas del agua' : type === 'radon' ? 'medición de radón en casas' : 'exploración subterránea'}</div>
           </div>
           <button class="btn-icon" id="home-menu-btn" aria-label="Menú" title="Más opciones"><svg class="menu-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
         </header>
 
         <main class="home-content">
           ${fichas.length === 0 ? renderEmptyState(type) : renderFichaList(fichas, type)}
-          ${type === 'radon' && fichas.length ? '<button class="btn btn-primary btn-full collection-export" id="radon-export-all-csv">Descargar CSV de todas las fichas</button>' : ''}
+          ${['radon','water'].includes(type) && fichas.length ? '<button class="btn btn-primary btn-full collection-export" id="radon-export-all-csv">Descargar CSV de todas las fichas</button>' : ''}
         </main>
 
         ${fichas.length ? '<button class="fab" id="new-ficha-btn" title="Nueva ficha" aria-label="Nueva ficha">+</button>' : ''}
@@ -246,7 +259,7 @@
 
     $('#new-ficha-btn')?.addEventListener('click', () => navigate('form', { id: 'new', type }));
     $('#empty-new-ficha')?.addEventListener('click', () => navigate('form', { id: 'new', type }));
-    $('#radon-export-all-csv')?.addEventListener('click', () => exportRadonCsv(fichas));
+    $('#radon-export-all-csv')?.addEventListener('click', () => type === 'water' ? WaterFields.exportCsv(fichas) : exportRadonCsv(fichas));
     $('#home-menu-btn').addEventListener('click', (e) => showHomeMenu(e, type));
     $('#collection-switch').addEventListener('click', () => navigate('start'));
 
@@ -264,7 +277,7 @@
       el.addEventListener('click', () => exportJSON(el.dataset.id));
     });
     $$('[data-action="export-csv"]').forEach(el => {
-      el.addEventListener('click', async () => exportRadonCsv([await DB.getFicha(el.dataset.id)]));
+      el.addEventListener('click', async () => { const f = await DB.getFicha(el.dataset.id); if (type === 'water') WaterFields.exportCsv([f]); else exportRadonCsv([f]); });
     });
     $$('[data-action="delete"]').forEach(el => {
       el.addEventListener('click', () => deleteFicha(el.dataset.id));
@@ -274,9 +287,9 @@
   function renderEmptyState(type) {
     return `
       <div class="empty-state">
-        <div class="empty-icon">${type === 'radon' ? '☢️' : '🗺️'}</div>
+        <div class="empty-icon">${type === 'water' ? '🧪' : type === 'radon' ? '☢️' : '🗺️'}</div>
         <div class="empty-title">Sin fichas aún</div>
-        <div class="empty-subtitle">Crea tu primera ficha de ${type === 'radon' ? 'Radón en Casas' : 'Cuevas'}.</div>
+        <div class="empty-subtitle">Crea tu primera ficha de ${collectionName(type)}.</div>
         <button class="btn btn-primary" id="empty-new-ficha">Crear ficha</button>
       </div>`;
   }
@@ -300,9 +313,9 @@
           <div class="ficha-card-header">
             <div class="ficha-card-info">
               <div class="experiment-local-status">● Solo en este dispositivo</div>
-              <div class="ficha-cueva ${type === 'radon' ? 'ficha-radon-title' : ''}">${type === 'radon' ? esc([f.nombresCompletos, f.numeroCuadra, f.codigoCasa].map(value => String(value || '').trim()).filter(Boolean).join(' - ') || '(Sin identificar)') : esc(f.cueva || '(Sin nombre)')}</div>
+              <div class="ficha-cueva ${type === 'radon' ? 'ficha-radon-title' : ''}">${type === 'radon' ? esc([f.nombresCompletos, f.numeroCuadra, f.codigoCasa].map(value => String(value || '').trim()).filter(Boolean).join(' - ') || '(Sin identificar)') : esc((type === 'water' ? f.nombreMuestra : f.cueva) || '(Sin nombre)')}</div>
               <div class="ficha-meta">
-                ${type === 'radon' ? [['Provincia', f.provincia], ['Cantón', f.canton], ['Parroquia', f.parroquia]].map(([label, value]) => `<span class="ficha-meta-item">${label}: ${esc(value || 'Sin registrar')}</span>`).join('') : (f.punto ? `<span class="ficha-meta-item">📍 ${esc(f.punto)}</span>` : '')}
+                ${type === 'radon' ? [['Provincia', f.provincia], ['Cantón', f.canton], ['Parroquia', f.parroquia]].map(([label, value]) => `<span class="ficha-meta-item">${label}: ${esc(value || 'Sin registrar')}</span>`).join('') : ((type === 'water' ? f.lugar : f.punto) ? `<span class="ficha-meta-item">📍 ${esc(type === 'water' ? f.lugar : f.punto)}</span>` : '')}
                 <span class="ficha-meta-item">📅 ${dateStr}</span>
                 <span class="ficha-meta-item">✏️ ${updStr}</span>
               </div>
@@ -319,7 +332,7 @@
           <button class="ficha-action-btn success" data-action="pdf" data-id="${f.id}" title="Exportar PDF">
             📄 PDF
           </button>
-          ${type === 'radon' ? `<button class="ficha-action-btn" data-action="export-csv" data-id="${esc(f.id)}" title="Exportar CSV">📄 CSV</button>` : ''}
+          ${['radon','water'].includes(type) ? `<button class="ficha-action-btn" data-action="export-csv" data-id="${esc(f.id)}" title="Exportar CSV">📄 CSV</button>` : ''}
           <button class="ficha-action-btn" data-action="export-json" data-id="${f.id}" title="Exportar JSON">
             💾 JSON
           </button>
@@ -342,12 +355,12 @@
     menu.className = 'menu-dropdown';
     menu.style.cssText = `top:${rect.bottom + 4}px; right:${document.documentElement.clientWidth - rect.right}px`;
     const installedAlready = isInStandaloneMode();
-    const labels = {radon:'Radón en Casas', cave:'Cuevas', plants:'Parámetros de Emergencia', 'close-chamber':'Close Chamber'};
+    const labels = {water:'Agua físicoquímico', radon:'Radón en Casas', cave:'Cuevas', plants:'Parámetros de Emergencia', 'close-chamber':'Close Chamber'};
     const exportOptions = type
       ? `<button class="menu-item" data-menu="export-all">💾 Exportar fichas de ${labels[type]} (JSON)</button>`
       : `<button class="menu-item" data-menu="export-all">💾 Exportar todas las fichas (JSON)</button>
          <button class="menu-item" data-menu="export-cave">🗺️ Exportar fichas de Cuevas</button>
-         <button class="menu-item" data-menu="export-radon">☢️ Exportar fichas de Radón en Casas</button>
+         <button class="menu-item" data-menu="export-water">🧪 Exportar fichas de Agua físicoquímico</button><button class="menu-item" data-menu="export-radon">☢️ Exportar fichas de Radón en Casas</button>
          <button class="menu-item" data-menu="export-plants">🌱 Exportar fichas de Parámetros de Emergencia</button>
          <button class="menu-item" data-menu="export-chamber"><svg class="chamber-menu-icon" viewBox="0 0 100 90" aria-hidden="true"><path d="M45 18a5 5 0 0 1 10 0M40 18h20v13H40z"/><path d="M40 30c-15 4-24 15-24 27v14c0 9 15 14 34 14s34-5 34-14V57c0-12-9-23-24-27"/><path class="chamber-label" d="M17 58h66v15H17z"/><path d="M20 76c8 4 18 6 30 6s22-2 30-6"/></svg> Exportar fichas de Close Chamber</button>`;
     menu.innerHTML = `
@@ -379,6 +392,7 @@
         if (item.dataset.menu === 'import') triggerImport(type);
         if (item.dataset.menu === 'export-all') exportAllJSON(type);
         if (item.dataset.menu === 'export-cave') exportAllJSON('cave');
+        if (item.dataset.menu === 'export-water') exportAllJSON('water');
         if (item.dataset.menu === 'export-radon') exportAllJSON('radon');
         if (item.dataset.menu === 'export-plants') exportAllJSON('plants');
         if (item.dataset.menu === 'export-chamber') exportAllJSON('close-chamber');
@@ -449,7 +463,7 @@
   // Form Screen
   // =========================================
   async function renderForm(id, requestedType = 'cave') {
-    requestedType = requestedType === 'radon' ? 'radon' : 'cave';
+    requestedType = ['radon', 'water'].includes(requestedType) ? requestedType : 'cave';
     let ficha;
     if (id === 'new') {
       ficha = {
@@ -468,14 +482,16 @@
         equiposAdicionales: { medidorRadiacionCosmica: false },
         observaciones: '',
       };
+      if (requestedType === 'water') ficha = {tipo:'water', id:ficha.id, observaciones:''};
       // Pre-create in DB so photos can attach
       await DB.createFicha(ficha);
+      history.replaceState(null, '', `#form?id=${encodeURIComponent(ficha.id)}&type=${requestedType}`);
     } else {
       ficha = await DB.getFicha(id);
       if (!ficha) { navigate('home', { type: requestedType }); return; }
       if (!ficha.tipo) ficha.tipo = 'cave';
     }
-    const type = ficha.tipo === 'radon' ? 'radon' : 'cave';
+    const type = ['radon', 'water'].includes(ficha.tipo) ? ficha.tipo : 'cave';
     currentFichaId = ficha.id;
 
     const fotos = await DB.getFotos(ficha.id);
@@ -486,14 +502,14 @@
         <header class="app-header">
           <button class="header-back" id="back-btn" title="Volver">←</button>
           <div class="header-title">
-            ${esc(type === 'radon' ? (ficha.codigoCasa || ficha.nombresCompletos || 'Nueva ficha de Radón en Casas') : (ficha.cueva || 'Nueva Ficha'))}
+            ${esc(type === 'water' ? (ficha.nombreMuestra || 'Nueva ficha de Agua') : type === 'radon' ? (ficha.codigoCasa || ficha.nombresCompletos || 'Nueva ficha de Radón en Casas') : (ficha.cueva || 'Nueva Ficha'))}
             <div class="header-subtitle" id="save-status-header">Auto-guardado</div>
           </div>
           <button class="btn-icon" id="form-menu-btn" aria-label="Más opciones"><svg class="menu-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
         </header>
 
         <main class="form-content" id="form-content">
-          ${type === 'radon' ? `
+          ${type === 'water' ? WaterFields.render(ficha) + renderSection5(ficha, 3) : type === 'radon' ? `
             ${renderRadonSection1(ficha)}
             ${renderRadonHousingSection2(ficha)}
             ${renderRadonMeasurementSection3(ficha)}
@@ -506,18 +522,21 @@
             ${renderSection4(ficha)}
             ${renderSection5(ficha)}
           `}
-          ${renderPhotosSection(fotos)}
+          ${renderPhotosSection(fotos, type === 'water' ? 4 : 6)}
         </main>
 
         <div class="form-actions">
           <div class="save-status" id="save-status">💾 Guardado automáticamente</div>
           <button class="btn btn-primary btn-full" id="export-pdf-btn">📄 Exportar PDF</button>
-          ${type === 'radon' ? '<button class="btn btn-primary btn-full" id="export-csv-btn">📄 Exportar CSV</button>' : ''}
+          ${['radon','water'].includes(type) ? '<button class="btn btn-primary btn-full" id="export-csv-btn">📄 Exportar CSV</button>' : ''}
           ${type === 'radon' ? RadonCalc.noteHtml() : ''}
         </div>
       </div>`;
 
     bindFormEvents(ficha);
+    if (type === 'radon') {
+      $$('.section-title').forEach(el => el.textContent = el.textContent.toUpperCase());
+    }
   }
 
   function renderRadonSection1(f) {
@@ -529,8 +548,8 @@
           <div class="field-row"><div class="field"><label for="f-provincia">Provincia <span class="required-mark">*</span></label><input type="text" id="f-provincia" name="provincia" value="${esc(f.provincia)}" placeholder="Provincia" required></div><div class="field"><label for="f-canton">Cantón <span class="required-mark">*</span></label><input type="text" id="f-canton" name="canton" value="${esc(f.canton)}" placeholder="Cantón" required></div></div>
           <div class="field-row"><div class="field"><label for="f-parroquia">Parroquia <span class="required-mark">*</span></label><input type="text" id="f-parroquia" name="parroquia" value="${esc(f.parroquia)}" placeholder="Parroquia" required></div><div class="field"><label for="f-barrio">Barrio</label><input type="text" id="f-barrio" name="barrio" value="${esc(f.barrio)}" placeholder="Barrio o sector"></div></div>
           <div class="field-row"><div class="field"><label for="f-codigo-casa">Código de casa</label><input type="text" id="f-codigo-casa" name="codigoCasa" value="${esc(f.codigoCasa)}" placeholder="Código de vivienda"></div><div class="field"><label for="f-numero-cuadra">Número de cuadra <span class="required-mark">*</span></label><input type="text" id="f-numero-cuadra" name="numeroCuadra" value="${esc(f.numeroCuadra)}" placeholder="Ej. C-12" required></div></div>
-          <div class="field-row coordinate-fields"><div class="field"><label for="f-latitud">Latitud <span class="required-mark">*</span></label><input type="number" id="f-latitud" name="latitud" value="${esc(f.latitud)}" placeholder="Ej. -0.180653" step="any" inputmode="decimal" required></div><div class="field"><label for="f-longitud">Longitud <span class="required-mark">*</span></label><input type="number" id="f-longitud" name="longitud" value="${esc(f.longitud)}" placeholder="Ej. -78.467834" step="any" inputmode="decimal" required></div></div>
-          <div class="field"><label for="f-altura">Altura sobre el nivel del mar <span class="unit-symbol">[m.s.n.m]</span> <span class="required-mark">*</span></label><input type="number" id="f-altura" name="altura" value="${esc(f.altura)}" placeholder="Ej. 2810" step="any" inputmode="decimal" required></div>
+          <div class="field-row coordinate-fields"><div class="field"><label for="f-latitud">Latitud <span class="required-mark">*</span></label><input type="text" data-decimal id="f-latitud" name="latitud" value="${esc(f.latitud)}" placeholder="Ej. -0.180653" step="any" inputmode="decimal" required></div><div class="field"><label for="f-longitud">Longitud <span class="required-mark">*</span></label><input type="text" data-decimal id="f-longitud" name="longitud" value="${esc(f.longitud)}" placeholder="Ej. -78.467834" step="any" inputmode="decimal" required></div></div>
+          <div class="field"><label for="f-altura">Altura sobre el nivel del mar <span class="unit-symbol">[m.s.n.m]</span> <span class="required-mark">*</span></label><input type="text" data-decimal id="f-altura" name="altura" value="${esc(f.altura)}" placeholder="Ej. 2810" step="any" inputmode="decimal" required></div>
           <div class="location-actions"><button type="button" class="btn btn-ghost btn-full" id="use-location-btn">📍 Obtener coordenadas y altura del dispositivo</button><div class="location-status" id="location-status" role="status" aria-live="polite">También puedes escribir o corregir las coordenadas y la altura manualmente.</div></div>
         </div>
       </div>`;
@@ -605,7 +624,7 @@
           <div class="field-row"><div class="field"><label for="f-hora-inicio">Hora de inicio <span class="required-mark">*</span></label><input type="time" id="f-hora-inicio" name="horaInicio" value="${esc(f.horaInicio)}" required></div><div class="field"><label for="f-hora-fin">Hora de fin <span class="required-mark">*</span></label><input type="time" id="f-hora-fin" name="horaFin" value="${esc(f.horaFin)}" required></div></div>
           <div class="field-row"><div class="field"><label for="f-voltaje-inicial">Voltaje inicial <span class="required-mark">*</span></label><input type="text" id="f-voltaje-inicial" name="voltajeInicial" value="${esc(f.voltajeInicial)}" placeholder="Voltaje inicial" inputmode="decimal" autocomplete="off" required></div><div class="field"><label for="f-voltaje-final">Voltaje final <span class="required-mark">*</span></label><input type="text" id="f-voltaje-final" name="voltajeFinal" value="${esc(f.voltajeFinal)}" placeholder="Voltaje final" inputmode="decimal" autocomplete="off" required></div></div>
           <p class="field-validation-message" id="voltage-validation-error" role="alert">El voltaje inicial debe ser positivo y el final no negativo y menor que el inicial.</p>
-          <div class="field"><label for="f-fondo-gamma">Fondo gamma <span class="unit-symbol">[µSv/h]</span> <span class="required-mark">*</span></label><input type="text" id="f-fondo-gamma" name="fondoGamma" value="${esc(f.fondoGamma)}" placeholder="Ej. 0,129" inputmode="decimal" autocomplete="off" aria-describedby="gamma-validation-error" required><p class="field-validation-message" id="gamma-validation-error" role="alert">El fondo gamma debe ser un número igual o mayor que cero.</p></div>
+          <div class="field"><label for="f-fondo-gamma">Fondo gamma <span class="unit-symbol">[µSv/h]</span> <span class="required-mark">*</span></label><input type="text" id="f-fondo-gamma" name="fondoGamma" value="${esc(f.fondoGamma)}" placeholder="Ej. 0.129" inputmode="decimal" autocomplete="off" aria-describedby="gamma-validation-error" required><p class="field-validation-message" id="gamma-validation-error" role="alert">El fondo gamma debe ser un número igual o mayor que cero.</p></div>
 
           <div class="subsection-heading">Tipo de espacio donde se efectuará la medición</div>
           <div class="field"><label for="f-tipo-espacio">Tipo de espacio</label><select id="f-tipo-espacio" name="tipoEspacio"><option value="">Selecciona una opción</option><option value="dormitorio" ${f.tipoEspacio === 'dormitorio' ? 'selected' : ''}>Dormitorio</option><option value="sala" ${f.tipoEspacio === 'sala' ? 'selected' : ''}>Sala</option><option value="estudio_laboratorio" ${f.tipoEspacio === 'estudio_laboratorio' ? 'selected' : ''}>Estudio/Laboratorio</option><option value="otro" ${f.tipoEspacio === 'otro' ? 'selected' : ''}>Otro</option></select></div>
@@ -656,9 +675,13 @@
               <input type="date" id="f-fecha-fin" name="fechaFin" value="${esc(f.fechaFin)}">
             </div>
             <div class="field">
-              <label for="f-hora-fin">Hora de fin</label>
-              <input type="time" id="f-hora-fin" name="horaFin" value="${esc(f.horaFin)}">
+              <label for="f-hora-fin">Hora de fin <span class="required-mark">*</span></label>
+              <input type="time" id="f-hora-fin" name="horaFin" value="${esc(f.horaFin)}" required>
             </div>
+          </div>
+          <div class="field">
+            <label for="f-seccion">Sección transversal</label>
+            <input type="text" id="f-seccion" name="seccionTransversal" value="${esc(f.seccionTransversal)}" placeholder="Descripción de la sección" autocomplete="off">
           </div>
           <div class="field">
             <label>Agua (presencia)</label>
@@ -677,11 +700,9 @@
               ${toggleItem('Corriendo', 'aguaTipo.corriendo', aguaTipoVal(f, 'corriendo'))}
               ${toggleItem('Estancada', 'aguaTipo.estancada', aguaTipoVal(f, 'estancada'))}
             </div>
+            <div class="water-subsection"><h3>Propiedades fisicoquímicas</h3>${WaterFields.measurements(f, false)}</div>
           </div>
-          <div class="field">
-            <label for="f-seccion">Sección transversal</label>
-            <input type="text" id="f-seccion" name="seccionTransversal" value="${esc(f.seccionTransversal)}" placeholder="Descripción de la sección" autocomplete="off">
-          </div>
+
         </div>
       </div>`;
   }
@@ -737,21 +758,15 @@
           <span class="section-chevron">▼</span>
         </button>
         <div class="section-body">
-          <div class="toggle-grid">
-            ${toggleItem('GammaScout', 'equiposRadiacion.gammaScout', e.gammaScout)}
-            ${toggleItem('Dosímetros', 'equiposRadiacion.dosimetros', e.dosimetros)}
-            ${toggleItem('AlphaE', 'equiposRadiacion.alphaE', e.alphaE)}
-            ${toggleItem('SaphyRAD', 'equiposRadiacion.saphyRad', e.saphyRad)}
+          <div class="equipment-row">${toggleItem('GammaScout', 'equiposRadiacion.gammaScout', e.gammaScout)}</div>
+          <div class="equipment-row">${toggleItem('Dosímetros', 'equiposRadiacion.dosimetros', e.dosimetros)}
+            <div class="conditional-field ${e.dosimetros === true ? 'visible' : ''}" id="dosimetro-field"><label for="f-dosimetro-valor">Valor final <span class="required-mark">*</span></label><div class="value-unit"><input id="f-dosimetro-valor" name="dosimetroValor" type="text" data-decimal inputmode="decimal" min="0" value="${esc(f.dosimetroValor ?? '')}" ${e.dosimetros === true ? 'required' : ''}><select name="dosimetroUnidad" aria-label="Unidad del dosímetro"><option value="µSv" ${f.dosimetroUnidad !== 'mSv' ? 'selected' : ''}>µSv</option><option value="mSv" ${f.dosimetroUnidad === 'mSv' ? 'selected' : ''}>mSv</option></select></div></div>
           </div>
-          <div class="conditional-field ${e.alphaE === true ? 'visible' : ''}" id="alphae-humidity-protection-field"><div class="subsection-heading">Protección contra la humedad</div><div class="toggle-grid"><label class="checkbox-option ${e.alphaEFundaProtectora === true ? 'selected' : ''}"><input type="checkbox" name="alphaEFundaProtectora" ${e.alphaEFundaProtectora === true ? 'checked' : ''}><span>Funda protectora</span></label><label class="checkbox-option ${e.alphaEDesecante === true ? 'selected' : ''}"><input type="checkbox" name="alphaEDesecante" ${e.alphaEDesecante === true ? 'checked' : ''}><span>Desecante</span></label></div></div>
-          <div class="conditional-field ${e.saphyRad === true ? 'visible' : ''}" id="saphyrad-probe-field">
-            <label for="f-saphyrad-sonda">Sonda SaphyRAD</label>
-            <select id="f-saphyrad-sonda" name="saphyRadSonda">
-              <option value="">Selecciona una opción</option>
-              <option value="Sin sonda" ${e.saphyRadSonda === 'Sin sonda' ? 'selected' : ''}>Sin sonda</option>
-              <option value="AB16" ${e.saphyRadSonda === 'AB16' ? 'selected' : ''}>AB16</option>
-              <option value="GSP145" ${e.saphyRadSonda === 'GSP145' ? 'selected' : ''}>GSP145</option>
-            </select>
+          <div class="equipment-row">${toggleItem('AlphaE', 'equiposRadiacion.alphaE', e.alphaE)}
+            <div class="conditional-field ${e.alphaE === true ? 'visible' : ''}" id="alphae-humidity-protection-field"><div class="subsection-heading">Protección contra la humedad</div><div class="toggle-grid"><label class="checkbox-option ${e.alphaEFundaProtectora === true ? 'selected' : ''}"><input type="checkbox" name="alphaEFundaProtectora" ${e.alphaEFundaProtectora === true ? 'checked' : ''}><span>Funda protectora</span></label><label class="checkbox-option ${e.alphaEDesecante === true ? 'selected' : ''}"><input type="checkbox" name="alphaEDesecante" ${e.alphaEDesecante === true ? 'checked' : ''}><span>Desecante</span></label></div></div>
+          </div>
+          <div class="equipment-row">${toggleItem('SaphyRAD', 'equiposRadiacion.saphyRad', e.saphyRad)}
+            <div class="conditional-field ${e.saphyRad === true ? 'visible' : ''}" id="saphyrad-probe-field"><label for="f-saphyrad-sonda">Sonda</label><select id="f-saphyrad-sonda" name="saphyRadSonda"><option value="">Selecciona una opción</option>${['Sin sonda','AB16','GSP145'].map(v => `<option ${e.saphyRadSonda === v ? 'selected' : ''}>${v}</option>`).join('')}</select></div>
           </div>
         </div>
       </div>`;
@@ -795,11 +810,11 @@
       </div>`;
   }
 
-  function renderPhotosSection(fotos) {
+  function renderPhotosSection(fotos, sectionNumber = 6) {
     return `
       <div class="form-section" id="section-photos">
         <button class="section-toggle" data-section="photos">
-          <div class="section-number">📷</div>
+          <div class="section-number">${sectionNumber}</div>
           <span class="section-title">Fotografías adjuntas</span>
           <span class="section-chevron">▼</span>
         </button>
@@ -848,7 +863,7 @@
   }
 
   function esc(str) {
-    if (!str) return '';
+    if (str == null) return '';
     return String(str)
       .replace(/&/g, '&amp;')
       .replace(/</g, '&lt;')
@@ -914,7 +929,8 @@
   // Form Event Binding
   // =========================================
   function bindFormEvents(ficha) {
-    const save = debounce(() => autoSave(), 500);
+    DecimalInput.bind(document.getElementById('form-content'));
+    const save = debounce(() => { if (currentFichaId === ficha.id) autoSave(); }, 500);
 
     // Section toggles
     $$('.section-toggle').forEach(btn => {
@@ -927,7 +943,7 @@
     // Text inputs
     $$('input[type="text"], input[type="number"], input[type="date"], input[type="time"], textarea').forEach(el => {
       el.addEventListener('input', () => {
-        el.classList.remove('error');
+        if (!el.hasAttribute('data-decimal')) el.classList.remove('error');
         save();
       });
     });
@@ -976,7 +992,7 @@
           const days = RadonCalc.durationDays(initialDateInput.value, document.getElementById('f-hora-inicio')?.value,
             finalDateInput.value, document.getElementById('f-hora-fin')?.value);
           const bounds = type === 'SST' ? [2, 7] : type === 'SLT' ? [30, 120] : null;
-          invalidRange = Boolean(initialDateInput.value && finalDateInput.value
+          invalidRange = Boolean(initialDateInput.value && finalDateInput.value && document.getElementById('f-hora-inicio')?.value && document.getElementById('f-hora-fin')?.value
             && (!bounds || days === null || days < bounds[0] || days > bounds[1]));
           message = 'La duración debe estar dentro del rango permitido para el tipo de electreto.';
         } else {
@@ -1136,6 +1152,8 @@
       );
     });
 
+    $$('input[type=radio]').forEach(el => el.addEventListener('change', () => { $$(`input[name="${el.name}"]`).forEach(r => r.closest('.radio-option')?.classList.toggle('selected',r.checked)); save(); }));
+
     // Agua radio
     $$('input[name="agua"]').forEach(radio => {
       radio.addEventListener('change', () => {
@@ -1181,6 +1199,7 @@
           probeField?.classList.toggle('visible', isYes);
           if (!isYes && probeSelect) probeSelect.value = '';
         }
+        if (name === 'equiposRadiacion.dosimetros') { document.getElementById('dosimetro-field')?.classList.toggle('visible', isYes); document.getElementById('f-dosimetro-valor').required = isYes; }
         if (name === 'equiposRadiacion.alphaE') document.getElementById('alphae-humidity-protection-field')?.classList.toggle('visible', isYes);
         save();
       });
@@ -1194,7 +1213,7 @@
 
     // PDF export
     document.getElementById('export-pdf-btn')?.addEventListener('click', () => exportPDF(ficha.id));
-    document.getElementById('export-csv-btn')?.addEventListener('click', async () => { await DB.updateFicha(ficha.id, collectFormData()); exportRadonCsv([await DB.getFicha(ficha.id)]); });
+    document.getElementById('export-csv-btn')?.addEventListener('click', async () => { await autoSave(); const f = await DB.getFicha(ficha.id); if (f.tipo === 'water') WaterFields.exportCsv([f]); else exportRadonCsv([f]); });
 
     // Photos
     document.getElementById('add-photo-btn')?.addEventListener('click', () => {
@@ -1236,15 +1255,16 @@
   // Auto-save
   // =========================================
   async function autoSave() {
-    if (!currentFichaId) return;
+    if (!currentFichaId || !document.querySelector('.form-screen')) return;
+    const savingId = currentFichaId;
     const data = collectFormData();
     try {
       setSaveStatus('saving');
-      await DB.updateFicha(currentFichaId, data);
+      await DB.updateFicha(savingId, data);
       // Update header title
       const headerTitle = document.querySelector('.header-title');
-      if (headerTitle && (data.cueva || data.codigoCasa || data.nombresCompletos)) {
-        headerTitle.childNodes[0].textContent = data.tipo === 'radon' ? (data.codigoCasa || data.nombresCompletos) : data.cueva;
+      if (headerTitle && (data.nombreMuestra || data.cueva || data.codigoCasa || data.nombresCompletos)) {
+        headerTitle.childNodes[0].textContent = data.tipo === 'radon' ? (data.codigoCasa || data.nombresCompletos) : (data.nombreMuestra || data.cueva);
       }
       setSaveStatus('saved');
     } catch {
@@ -1275,6 +1295,9 @@
 
   function collectFormData() {
     const ficha = { tipo: document.querySelector('.form-screen')?.dataset.type || 'cave' };
+    if (ficha.tipo === 'water') return {...ficha, ...WaterFields.collect(), observaciones: document.getElementById('f-obs')?.value || ''};
+    Object.assign(ficha, WaterFields.collectMeasurements());
+    if (ficha.tipo === 'cave') { ficha.dosimetroValor = DecimalInput.normalize(document.querySelector('[name=dosimetroValor]')?.value || ''); ficha.dosimetroUnidad = document.querySelector('[name=dosimetroUnidad]')?.value || 'µSv'; }
 
     // Text fields
     [
@@ -1284,7 +1307,7 @@
       'pisoMedicion', 'numeroPisoMedicion', 'seccionTransversal', 'observaciones',
     ].forEach(name => {
       const el = document.querySelector(`[name="${name}"]`) || document.getElementById(`f-${name}`) || document.getElementById(`f-${camelToKebab(name)}`);
-      if (el) ficha[name] = ['voltajeInicial', 'voltajeFinal', 'fondoGamma'].includes(name) ? normalizeDecimalString(el.value) : el.value;
+      if (el) ficha[name] = ['voltajeInicial', 'voltajeFinal', 'fondoGamma', 'latitud', 'longitud', 'altura'].includes(name) ? normalizeDecimalString(el.value) : el.value;
     });
 
     // Also try by ID directly
@@ -1302,7 +1325,7 @@
     const toggleNames = [];
     if (ficha.tipo === 'radon') {
       ficha.tiposTerreno = [...document.querySelectorAll('[data-tag-box="tiposTerreno"] .tag-chip')].map(chip => chip.dataset.tagValue);
-      ficha.altura = document.getElementById('f-altura')?.value ?? ficha.altura;
+      ficha.altura = DecimalInput.normalize(document.getElementById('f-altura')?.value ?? ficha.altura);
       const gammaValue = document.getElementById('f-fondo-gamma')?.value;
       ficha.fondoGamma = gammaValue == null ? ficha.fondoGamma : normalizeDecimalString(gammaValue);
       ficha.materialesConstruccion = [...document.querySelectorAll('[data-tag-box="materialesConstruccion"] .tag-chip')].map(chip => chip.dataset.tagValue);
@@ -1373,7 +1396,7 @@
     menu.style.cssText = `top:${rect.bottom + 4}px; right:${document.documentElement.clientWidth - rect.right}px`;
     menu.innerHTML = `
       <button class="menu-item" data-menu="pdf">📄 Exportar PDF</button>
-      ${ficha.tipo === 'radon' ? '<button class="menu-item" data-menu="csv">📄 Exportar CSV</button>' : ''}
+      ${['radon','water'].includes(ficha.tipo) ? '<button class="menu-item" data-menu="csv">📄 Exportar CSV</button>' : ''}
       <button class="menu-item" data-menu="json">💾 Exportar JSON</button>
       <div class="divider"></div>
       <button class="menu-item danger" data-menu="delete">🗑️ Eliminar ficha</button>`;
@@ -1393,7 +1416,7 @@
       item.addEventListener('click', () => {
         cleanup();
         if (item.dataset.menu === 'pdf') exportPDF(ficha.id);
-        if (item.dataset.menu === 'csv') { DB.updateFicha(ficha.id, collectFormData()).then(() => DB.getFicha(ficha.id)).then(f => exportRadonCsv([f])); }
+        if (item.dataset.menu === 'csv') { autoSave().then(() => DB.getFicha(ficha.id)).then(f => f.tipo === 'water' ? WaterFields.exportCsv([f]) : exportRadonCsv([f])); }
         if (item.dataset.menu === 'json') exportJSON(ficha.id);
         if (item.dataset.menu === 'delete') deleteFicha(ficha.id, true);
       });
@@ -1507,13 +1530,24 @@
   async function exportPDF(id) {
     showToast('Generando PDF...', '', 3000);
     try {
+      if (currentFichaId === id) {
+        const invalid = $$('[data-decimal]').find(input => {
+          if (input.closest('#agua-tipo-field') && $('input[name="agua"]:checked')?.value !== 'si') return false;
+          if (input.name === 'dosimetroValor' && !$('[data-toggle="equiposRadiacion.dosimetros"][data-value="true"]')?.classList.contains('active-yes')) return false;
+          return !DecimalInput.validate(input);
+        });
+        if (invalid) { invalid.closest('.form-section')?.classList.add('expanded'); invalid.reportValidity(); invalid.focus(); showToast('Revisa los valores numéricos; se admite coma o punto decimal', 'warning', 4000); return; }
+      }
       // Save current form state first if we're on the form screen
       if (currentFichaId === id) {
-        await DB.updateFicha(id, collectFormData());
+        await autoSave();
       }
       const ficha = await DB.getFicha(id);
       const fotos = await DB.getFotos(id);
-      const requiredFields = (ficha.tipo || 'cave') === 'radon'
+      if (ficha.tipo === 'water' && !WaterFields.isComplete(ficha)) { showToast('Completa los datos obligatorios de muestra, pH y EC con valores válidos', 'warning', 4500); return; }
+      if (ficha.tipo === 'cave' && ficha.agua === 'si' && !WaterFields.validMeasurements(ficha)) { showToast('Revisa los valores numéricos del agua (pH entre 0 y 14)', 'warning', 4500); return; }
+      if (ficha.tipo === 'cave' && ficha.equiposRadiacion?.dosimetros === true && (String(ficha.dosimetroValor ?? '').trim() === '' || !Number.isFinite(Number(ficha.dosimetroValor)) || Number(ficha.dosimetroValor) < 0)) { showToast('Ingresa el valor final del dosímetro (cero o mayor)', 'warning', 4500); document.getElementById('section-3')?.classList.add('expanded'); return; }
+      const requiredFields = ficha.tipo === 'water' ? [] : (ficha.tipo || 'cave') === 'radon'
         ? [
             ['nombresCompletos', 'f-nombres-completos', 'nombres completos'],
             ['provincia', 'f-provincia', 'provincia'],
@@ -1534,6 +1568,7 @@
             ['fondoGamma', 'f-fondo-gamma', 'fondo gamma'],
           ]
         : [
+            ['horaFin', 'f-hora-fin', 'hora de fin'],
             ['provincia', 'f-provincia', 'provincia'],
             ['canton', 'f-canton', 'cantón'],
           ];
@@ -1549,6 +1584,7 @@
         }
         return;
       }
+      if (ficha.tipo === 'radon' && !hasValidCoordinates(ficha)) { showToast('Ingresa coordenadas y altura numéricas válidas; se admite coma o punto decimal', 'warning', 4500); return; }
       if ((ficha.tipo || 'cave') === 'radon' && !hasValidGammaBackground(ficha)) {
         showToast('Ingresa un fondo gamma numérico igual o mayor que cero', 'warning', 4000);
         if (currentFichaId === id) {
@@ -1596,6 +1632,7 @@
   // JSON Export / Import
   // =========================================
   async function exportJSON(id) {
+    if (currentFichaId === id) await autoSave();
     const ficha = await DB.getFicha(id);
     const fotos = await DB.getFotos(id);
 
@@ -1611,7 +1648,7 @@
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    const fichaName = ficha.tipo === 'radon' ? (ficha.codigoCasa || ficha.nombresCompletos) : ficha.cueva;
+    const fichaName = ficha.tipo === 'water' ? ficha.nombreMuestra : ficha.tipo === 'radon' ? (ficha.codigoCasa || ficha.nombresCompletos) : ficha.cueva;
     const baseName = fichaName ? (ficha.tipo === 'radon' ? fichaName : (ficha.punto ? `${fichaName}_${ficha.punto}` : fichaName)) : 'Ficha';
     const safeName = baseName.replace(/[^a-zA-Z0-9_\-áéíóúÁÉÍÓÚüÜñÑ ]/g, '_');
     a.download = `Ficha_${safeName}_${ficha.fecha || 'sin-fecha'}.json`;
@@ -1639,7 +1676,7 @@
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    const names = {radon:'Radon', cave:'Cuevas', plants:'Parametros_de_Emergencia', 'close-chamber':'Close_Chamber'};
+    const names = {water:'Agua_fisicoquimico', radon:'Radon', cave:'Cuevas', plants:'Parametros_de_Emergencia', 'close-chamber':'Close_Chamber'};
     a.download = `Fichas_${names[type] || 'Medicion'}_${new Date().toISOString().substring(0,10)}.json`;
     a.click();
     URL.revokeObjectURL(url);
@@ -1720,8 +1757,8 @@
   // =========================================
   async function deleteFicha(id, fromForm = false) {
     const ficha = await DB.getFicha(id);
-    const name = ficha?.tipo === 'radon' ? (ficha?.codigoCasa || ficha?.nombresCompletos || 'esta ficha') : (ficha?.cueva || 'esta ficha');
-    const ok = await confirm('Eliminar ficha', `¿Eliminar "${name}"? Esta acción no se puede deshacer.`);
+    const name = ficha?.tipo === 'water' ? (ficha.nombreMuestra || 'esta ficha') : ficha?.tipo === 'radon' ? (ficha?.codigoCasa || ficha?.nombresCompletos || 'esta ficha') : (ficha?.cueva || 'esta ficha');
+    const ok = await confirm('Eliminar ficha', `¿Eliminar "${esc(name)}"? Esta acción no se puede deshacer.`);
     if (!ok) return;
     await DB.deleteFicha(id);
     showToast('Ficha eliminada');
@@ -1817,5 +1854,6 @@
     app.querySelector('[data-startup-retry]').addEventListener('click', () => location.reload());
   }
 
+  DecimalInput.observe(document.getElementById('app'));
   init();
 })();
