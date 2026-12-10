@@ -244,7 +244,7 @@
   }
 
   function renderAbout() {
-    const url = new URL('Manual-Ficharium.pdf?v=77', document.baseURI).href;
+    const url = new URL('Manual-Ficharium.pdf?v=80', document.baseURI).href;
     const app = document.getElementById('app');
     app.innerHTML = `<main class="about-screen"><header class="experiment-header"><button class="btn-icon collection-back" type="button" data-about-back aria-label="Volver a la página principal">←</button><div class="experiment-header-copy"><div class="experiment-title">Sobre Ficharium</div><div class="header-subtitle">Manual de uso</div></div><a class="btn btn-ghost btn-sm" href="${url}" target="_blank" rel="noopener noreferrer">Abrir PDF</a></header><iframe class="about-document" src="${url}" title="Manual de Ficharium"></iframe></main>`;
     app.querySelector('[data-about-back]').addEventListener('click', () => navigate('start'));

@@ -17,7 +17,7 @@ Ficharium es una aplicación web para registrar fichas de Cuevas, Radón en Casa
 
 ### Cuevas
 
-La hora de fin es obligatoria. Al seleccionar agua, aparecen su tipo y las propiedades fisicoquímicas con unidades separadas. Al utilizar dosímetro, registra el valor final y selecciona µSv o mSv; el selector compacto deja más espacio para la lectura numérica. La protección contra humedad pertenece a AlphaE y la sonda a SaphyRAD.
+La hora de fin es obligatoria. Al seleccionar agua, aparecen su tipo y las propiedades fisicoquímicas con unidades separadas. Al utilizar dosímetro, registra el valor final y selecciona µSv o mSv; el recuadro de Dosímetros tiene el mismo ancho que GammaScout y AlphaE, con la lectura y su selector compacto al lado. La protección contra humedad pertenece a AlphaE y la sonda a SaphyRAD.
 
 Crea una ficha y completa las secciones de ubicación, parámetros ambientales, equipos, observaciones y fotografías. Los campos se guardan automáticamente. Desde la ficha o su tarjeta puedes exportar PDF o JSON; en la colección puedes importar y respaldar fichas.
 
@@ -42,7 +42,7 @@ Después de introducir el código de acceso, crea un diseño con especies, trata
 
 Crea un experimento para alimentos, fertilizantes u otro material especificado por texto. La marca y el origen son opcionales. Registra responsable, ubicación, al menos un peso y control opcional. Puedes omitir la granulometría: en ese caso hay una tabla general, y PDF y CSV omiten esa variable. Si utilizas granulometrías se conservan las tablas por grupo y el número de tratamientos es la cantidad de granulometrías multiplicada por la de pesos.
 
-Con granulometría activa hay una tabla por grupo; sin granulometría se utiliza la tabla general. Añade una fila y selecciona el peso y el tipo de electreto; introduce código, fechas, horas y voltajes. El código de electreto no se puede repetir. Guarda cada fila con el icono correspondiente; para modificar una fila guardada, usa el lápiz y vuelve a guardarla. Para guardar son obligatorios peso, electreto, código, fecha y hora de inicio, voltaje inicial y fecha de fin. La hora de fin, el voltaje final y el fondo gamma pueden completarse después. La fila permanece amarilla si está en edición o guardada como pendiente; solo aparece verde cuando se guarda con todos los datos necesarios para calcular la concentración. Los avisos rojos indican específicamente qué datos iniciales faltan y su texto se ajusta al ancho de pantalla. La duración permitida es de 2 a 7 días para SST y de 30 a 120 días para SLT; el voltaje inicial debe ser positivo y el final debe ser menor.
+Con granulometría activa hay una tabla por grupo; sin granulometría se utiliza la tabla general. Añade una fila y selecciona el peso y el tipo de electreto; introduce código, fechas, horas y voltajes. La columna Peso tiene el mismo ancho que Electreto para mostrar cantidades como 104.32. El código de electreto no se puede repetir. Guarda cada fila con el icono correspondiente; para modificar una fila guardada, usa el lápiz y vuelve a guardarla. La edición conserva todas las columnas, incluidos voltaje final y fondo gamma; las lecturas guardadas con coma decimal se muestran con punto sin vaciarse. Para guardar son obligatorios peso, electreto, código, fecha y hora de inicio, voltaje inicial y fecha de fin. La hora de fin, el voltaje final y el fondo gamma pueden completarse después. La fila permanece amarilla si está en edición o guardada como pendiente; solo aparece verde cuando se guarda con todos los datos necesarios para calcular la concentración. Los avisos rojos indican específicamente qué datos iniciales faltan y su texto se ajusta al ancho de pantalla. La duración permitida es de 2 a 7 días para SST y de 30 a 120 días para SLT; el voltaje inicial debe ser positivo y el final debe ser menor.
 
 Puedes descargar CSV y PDF por experimento, respaldarlo en JSON o descargar un CSV de todos los experimentos. El botón PDF abre una vista previa con opciones para descargar y compartir; el documento incluye el diseño, las tablas, observaciones y fotografías (una por página, respetando su proporción). Las fotografías también se incluyen en los respaldos JSON. También puedes marcar el experimento como completado o volverlo a parcial.
 
@@ -69,6 +69,8 @@ El manual incluido contiene una página con estas ecuaciones y restricciones, ad
 Para conservar el punto decimal en hojas de cálculo, la concentración CSV se exporta como texto con un tabulador inicial; CSV no dispone de tipos de celda propios.
 
 Los campos de lectura conservan los decimales escritos al guardar y recargar, incluidos los ceros finales: `0.130` permanece `0.130`. Se acepta coma o punto como separador y se guarda el punto. El redondeo de los resultados calculados no modifica las lecturas originales.
+
+En todas las fichas que admiten fotografías, **Agregar foto(s)** abre el selector del dispositivo: puede ofrecer fototeca, tomar foto y seleccionar archivos según el navegador y el sistema. La aplicación no fuerza el uso de la cámara. Las miniaturas quedan separadas del botón de agregar fotos.
 
 ## Respaldos y limpieza
 
@@ -99,6 +101,10 @@ HTTP por IP de LAN permite revisar formularios y exportaciones; el navegador pue
 `node scripts/generar-manual.js` regenera [Manual-Ficharium.pdf](Manual-Ficharium.pdf) usando jsPDF incluido en el proyecto. **En cada nueva versión deben revisarse y actualizarse tanto este README como el manual PDF**, además de comprobar sus enlaces y contenido. Las instrucciones del proyecto están en [AGENTS.md](AGENTS.md).
 
 ## Versión actual
+
+- Recuadros de equipos alineados en Cuevas y columna Peso ampliada en Close Chamber.
+- Editar filas completas conserva todas las lecturas, también las almacenadas con coma decimal.
+- Selector de fotos sin cámara forzada y separación entre miniaturas y botón en todas las fichas con fotografías.
 
 - Filas pendientes de Close Chamber guardables sin lecturas finales; amarillo hasta completar y guardar con concentración calculable.
 - Precisión escrita conservada en las lecturas, incluidos ceros finales; advertencias ajustadas a pantallas móviles.

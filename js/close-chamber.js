@@ -126,7 +126,12 @@ const CloseChamber = (() => {
       };
       tr.addEventListener('input', () => { dirty.add(row.id); tr.classList.remove('is-saved', 'is-pending'); tr.classList.add('is-editing'); updateRowValidity(); const value = calculate({...row,...read()},item); tr.querySelector('[data-result]').textContent = value ? `${value.concentration.toFixed(3)} ± ${value.absoluteError.toFixed(3)}` : '—'; });
       tr.addEventListener('change', () => { dirty.add(row.id); tr.classList.remove('is-saved', 'is-pending'); tr.classList.add('is-editing'); updateRowValidity(); });
-      tr.querySelector('[data-row-edit]').onclick = () => { tr.querySelectorAll('[data-field]').forEach(field => { field.disabled = false; }); tr.classList.remove('is-saved', 'is-pending'); tr.classList.add('is-editing'); dirty.add(row.id); tr.querySelector('[data-field=code]').focus(); };
+      tr.querySelector('[data-row-edit]').onclick = () => {
+        // Editing only unlocks the existing values; it does not reset readings.
+        tr.querySelectorAll('[data-field]').forEach(field => { field.disabled = false; });
+        tr.classList.remove('is-saved', 'is-pending'); tr.classList.add('is-editing');
+        dirty.add(row.id); tr.querySelector('[data-field=code]').focus({preventScroll:true});
+      };
       tr.querySelector('[data-save]').onclick = async () => {
         const values = read(); const code = values.code.toLocaleLowerCase();
         const required = {weight:'peso', electretType:'electreto', code:'código', startDate:'fecha inicio', startTime:'hora inicio', initialVoltage:'voltaje inicial', endDate:'fecha fin'};
@@ -157,7 +162,13 @@ const CloseChamber = (() => {
   }
   function rowHtml(r,weights,item) {
     const locked = Boolean(r.code);
-    const input = (field,type='text',extra='') => `<input data-field="${field}" type="${type}" value="${esc(r[field])}" ${extra} ${locked ? 'disabled' : ''} aria-label="${field}">`;
+    const input = (field,type='text',extra='') => {
+      const numeric = type === 'number';
+      // Native number inputs discard stored comma decimals before DecimalInput
+      // can bind. Render decimal text fields from the start to preserve readings.
+      const value = numeric ? DecimalInput.normalize(r[field]) : r[field];
+      return `<input data-field="${field}" type="${numeric ? 'text' : type}" ${numeric ? 'data-decimal inputmode="decimal"' : ''} value="${esc(value)}" ${extra} ${locked ? 'disabled' : ''} aria-label="${field}">`;
+    };
     const value = calculate(r,item);
     return `<tr data-row="${esc(r.id)}" class="${locked ? (value ? 'is-saved' : 'is-pending') : 'is-editing'}"><td><select data-field="weight" ${locked ? 'disabled' : ''}>${options(weights,r.weight)}</select></td><td><select data-field="electretType" ${locked ? 'disabled' : ''}><option value="">Seleccionar</option>${options(['SST', 'SLT'], RadonCalc.canonicalType(r.electretType || ''))}</select></td><td>${input('code')}</td><td>${input('startDate','date')}</td><td>${input('startTime','time')}</td><td>${input('initialVoltage','number','min="0" step="any"')}</td><td>${input('endDate','date')}</td><td>${input('endTime','time')}</td><td>${input('finalVoltage','number','min="0" step="any"')}</td><td>${input('backgroundGamma','number','min="0" step="any"')}</td><td data-result>${value ? `${value.concentration.toFixed(3)} ± ${value.absoluteError.toFixed(3)}` : '—'}</td><td><div class="chamber-row-actions"><button type="button" class="chamber-row-action chamber-edit" data-row-edit aria-label="Editar fila" title="Editar fila"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-1 11-11-3-3L5 16zM14 7l3 3"/></svg></button><button type="button" class="chamber-row-action chamber-save" data-save aria-label="Guardar fila" title="Guardar fila"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h13l3 3v15H4zM7 3v7h9V3M8 21v-7h8v7"/></svg></button><button type="button" class="chamber-row-action chamber-delete" data-delete aria-label="Eliminar fila" title="Eliminar fila"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 10v7M14 10v7"/></svg></button></div></td></tr>`;
   }

@@ -94,10 +94,10 @@ para('Identifica la cueva, provincia, cantón y punto. Registra la fecha y hora 
 bullet('Si hay agua, marca Sí: se despliegan tipo de agua (corriendo o estancada) y propiedades fisicoquímicas. Se mantienen dentro de Detalles de cueva y se agrupan también en el PDF.');
 bullet('Introduce valores numéricos para pH, temperatura en °C, EC en µS/cm, TDS en ppm y salinidad en ppm o %. Estas variables son opcionales en Cuevas; las unidades se eligen o muestran fuera del cuadro de valor.');
 heading('2–4. Parámetros y equipos');
-para('Registra los parámetros ambientales y los equipos utilizados con Sí o No. Si utilizas dosímetro, el valor final es obligatorio: selecciona µSv o mSv en el selector compacto junto a la lectura. En el PDF aparecen Dosímetros, Sí/No, Valor final y la dosis con unidad.');
+para('Registra los parámetros ambientales y los equipos utilizados con Sí o No. Si utilizas dosímetro, el valor final es obligatorio: selecciona µSv o mSv junto a la lectura. Su recuadro tiene el mismo ancho que GammaScout y AlphaE. En el PDF aparecen Dosímetros, Sí/No, Valor final y la dosis con unidad.');
 bullet('La protección contra la humedad pertenece a AlphaE: funda protectora y desecante. El selector Sonda pertenece a SaphyRAD; incluye Sin sonda, AB16 y GSP145.');
 heading('5–6. Notas y fotografías');
-para('Añade observaciones y fotos de evidencia. Puedes retirar una foto desde su miniatura. El PDF incluye las notas y una fotografía por página, conservando su proporción. El JSON incluye los archivos de las fotografías.');
+para('Añade fotos desde el selector del dispositivo: fototeca, cámara o archivos según el navegador. Todas las fichas con fotos usan este selector, sin cámara forzada. Puedes retirar una foto desde su miniatura. El PDF incluye las notas y una fotografía por página, conservando su proporción. El JSON incluye los archivos de las fotografías.');
 box('Guardar y exportar',['La tarjeta indica Completa o Parcial y Solo en este dispositivo. Usa Editar, PDF, JSON o eliminar. Antes de exportar el PDF, revisa los campos obligatorios y el valor final del dosímetro cuando esté activado.']);
 
 page('Radón en Casas','Vivienda y medición · Amarillo');
@@ -143,9 +143,9 @@ para('Selecciona Alimentos, Fertilizantes u Otro; en este último caso especific
 bullet('Indica si incluirás granulometría. Si eliges Sí, completa su cantidad y sus valores: se mantiene una tabla por granulometría. Si eliges No, se utiliza una tabla general; PDF y CSV omiten esa variable.');
 bullet('Siempre hay al menos un peso. Escribe la cantidad y los valores, y decide si incluyes grupo de control. Los tratamientos son granulometrías por pesos, o solo pesos cuando no hay granulometría.');
 heading('Mediciones y guardado por fila');
-para('Para guardar una fila, completa peso, electreto SST o SLT, código único, fecha y hora inicial, voltaje inicial y fecha final. La hora final, el voltaje final y el fondo gamma en µSv/h pueden completarse después.');
+para('La columna Peso tiene el ancho de Electreto. Para guardar, completa peso, SST o SLT, código único, fecha y hora inicial, voltaje inicial y fecha final. La hora final, el voltaje final y el fondo gamma en µSv/h pueden completarse después.');
 bullet('SST admite 2–7 días y SLT 30–120 días. El voltaje inicial debe ser positivo y el final debe ser no negativo y menor que el inicial. La altura es necesaria para el cálculo.');
-bullet('Guarda con el disco. Amarillo: edición o guardada pendiente. Verde: guardada con concentración calculada. Usa el lápiz para completar datos y vuelve a guardar. Los avisos rojos indican los datos iniciales faltantes; el texto se ajusta a la pantalla.');
+bullet('Guarda con el disco. Amarillo: edición o guardada pendiente. Verde: guardada con concentración calculada. El lápiz habilita la edición conservando todas las lecturas, incluso si se guardaron con coma decimal. Vuelve a guardar los cambios. Los avisos rojos indican los datos iniciales faltantes; el texto se ajusta a la pantalla.');
 heading('Evidencia y archivos');
 para('Antes de descargar, agrega observaciones y fotos. El PDF incluye diseño, mediciones, notas y una foto por página. El JSON conserva los registros y las fotografías. Puedes exportar CSV por experimento o de toda la colección.');
 box('Estado del experimento',['Marca el experimento como Completado o vuelve a Parcial. Editar diseño conserva las filas compatibles; no puedes quitar pesos o grupos con registros sin resolver antes esas filas.']);
