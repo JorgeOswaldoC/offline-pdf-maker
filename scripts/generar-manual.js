@@ -79,14 +79,14 @@ para('Abre el enlace de la portada. En Android usa la opción de instalación de
 para('En la app instalada, la cabecera reserva espacio para la barra de estado del teléfono. El título, el menú y la flecha de regreso permanecen accesibles al desplazarte. Para recibir una corrección, abre con conexión, recarga y vuelve a abrir la app.');
 heading('Crear y abrir fichas');
 bullet('Elige una colección. Si está vacía, usa el botón para crear la primera ficha; después utiliza el botón +.');
-bullet('Abre una tarjeta para revisar sus datos. La flecha del encabezado vuelve a la colección o al selector.');
+bullet('Las fichas abren desde arriba. Al regresar al selector de colecciones, se recupera su posición anterior, también con Atrás del navegador.');
 bullet('Las tarjetas ofrecen acciones según el tipo de ficha: editar, exportar y eliminar. La eliminación pide confirmación.');
 heading('Sobre Ficharium');
 para('En el menú de la pantalla principal, Sobre Ficharium abre el PDF incluido con esta versión. También puedes descargarlo o abrirlo en otra pestaña. Tras la carga inicial por HTTPS, el manual forma parte de los recursos disponibles sin conexión.');
 heading('Datos en el dispositivo');
 para('Las fichas y fotografías se guardan en el navegador. Los datos de cada dispositivo y de cada dirección son independientes: GitHub Pages y un servidor local no comparten automáticamente los registros.');
 heading('Números, signos y decimales');
-para('Los campos numéricos usan el teclado completo para acceder a + y −. Puedes escribir coma o punto: la app muestra el punto inmediatamente. Las cantidades enteras conservan sus límites. Fechas y horas usan sus propios selectores.');
+para('Los campos numéricos usan el teclado completo para acceder a + y −. Puedes escribir coma o punto: la app muestra el punto inmediatamente. Al guardar se conservan los decimales escritos: 0.130 sigue siendo 0.130. Las cantidades enteras conservan sus límites; fechas y horas usan sus selectores.');
 box('Antes de limpiar o cambiar de dispositivo',['Exporta un respaldo JSON y comprueba que el archivo se haya guardado. Después impórtalo en la otra instalación.']);
 page('Cuevas','Exploración · Café');
 heading('1. Detalles de cueva');
@@ -94,7 +94,7 @@ para('Identifica la cueva, provincia, cantón y punto. Registra la fecha y hora 
 bullet('Si hay agua, marca Sí: se despliegan tipo de agua (corriendo o estancada) y propiedades fisicoquímicas. Se mantienen dentro de Detalles de cueva y se agrupan también en el PDF.');
 bullet('Introduce valores numéricos para pH, temperatura en °C, EC en µS/cm, TDS en ppm y salinidad en ppm o %. Estas variables son opcionales en Cuevas; las unidades se eligen o muestran fuera del cuadro de valor.');
 heading('2–4. Parámetros y equipos');
-para('Registra los parámetros ambientales y los equipos utilizados con Sí o No. Si utilizas dosímetro, el valor final es obligatorio: selecciona µSv o mSv. En el PDF aparecen Dosímetros, Sí/No, Valor final y la dosis con unidad.');
+para('Registra los parámetros ambientales y los equipos utilizados con Sí o No. Si utilizas dosímetro, el valor final es obligatorio: selecciona µSv o mSv en el selector compacto junto a la lectura. En el PDF aparecen Dosímetros, Sí/No, Valor final y la dosis con unidad.');
 bullet('La protección contra la humedad pertenece a AlphaE: funda protectora y desecante. El selector Sonda pertenece a SaphyRAD; incluye Sin sonda, AB16 y GSP145.');
 heading('5–6. Notas y fotografías');
 para('Añade observaciones y fotos de evidencia. Puedes retirar una foto desde su miniatura. El PDF incluye las notas y una fotografía por página, conservando su proporción. El JSON incluye los archivos de las fotografías.');
@@ -143,9 +143,9 @@ para('Selecciona Alimentos, Fertilizantes u Otro; en este último caso especific
 bullet('Indica si incluirás granulometría. Si eliges Sí, completa su cantidad y sus valores: se mantiene una tabla por granulometría. Si eliges No, se utiliza una tabla general; PDF y CSV omiten esa variable.');
 bullet('Siempre hay al menos un peso. Escribe la cantidad y los valores, y decide si incluyes grupo de control. Los tratamientos son granulometrías por pesos, o solo pesos cuando no hay granulometría.');
 heading('Mediciones y guardado por fila');
-para('Pulsa Agregar fila en la tabla correspondiente. Selecciona peso y SST o SLT, e ingresa código, fechas y horas, voltajes inicial/final y fondo gamma en µSv/h. Cada código de electreto debe ser único.');
+para('Para guardar una fila, completa peso, electreto SST o SLT, código único, fecha y hora inicial, voltaje inicial y fecha final. La hora final, el voltaje final y el fondo gamma en µSv/h pueden completarse después.');
 bullet('SST admite 2–7 días y SLT 30–120 días. El voltaje inicial debe ser positivo y el final debe ser no negativo y menor que el inicial. La altura es necesaria para el cálculo.');
-bullet('Guarda con el disco. Amarillo indica edición y verde una fila guardada. Usa el lápiz para editar y vuelve a guardar. Guarda las filas antes de navegar o exportar; desliza horizontalmente para ver todas las columnas.');
+bullet('Guarda con el disco. Amarillo: edición o guardada pendiente. Verde: guardada con concentración calculada. Usa el lápiz para completar datos y vuelve a guardar. Los avisos rojos indican los datos iniciales faltantes; el texto se ajusta a la pantalla.');
 heading('Evidencia y archivos');
 para('Antes de descargar, agrega observaciones y fotos. El PDF incluye diseño, mediciones, notas y una foto por página. El JSON conserva los registros y las fotografías. Puedes exportar CSV por experimento o de toda la colección.');
 box('Estado del experimento',['Marca el experimento como Completado o vuelve a Parcial. Editar diseño conserva las filas compatibles; no puedes quitar pesos o grupos con registros sin resolver antes esas filas.']);

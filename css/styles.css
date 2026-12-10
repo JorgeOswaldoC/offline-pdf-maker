@@ -1053,8 +1053,14 @@ body {
   pointer-events: none;
   transition: all 0.3s ease;
   z-index: 1000;
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: center;
+  line-height: 1.45;
+  width: max-content;
   max-width: calc(100vw - 32px);
+  max-height: calc(100dvh - 120px - var(--safe-bottom));
+  overflow-y: auto;
 }
 
 .toast.show {
@@ -1122,7 +1128,8 @@ body {
 .chamber-table input[type="date"], .chamber-table input[type="time"] { min-width: 0; -webkit-appearance: none; appearance: none; }
 .chamber-table input[type="date"]::-webkit-date-and-time-value, .chamber-table input[type="time"]::-webkit-date-and-time-value { text-align: left; margin: 0; }
 .chamber-table tbody tr.is-saved td { background: rgba(74, 222, 128, .12); }
-.chamber-table tbody tr.is-editing td { background: rgba(251, 191, 36, .18); }
+.chamber-table tbody tr.is-editing td,
+.chamber-table tbody tr.is-pending td { background: rgba(251, 191, 36, .18); }
 .chamber-table input:disabled, .chamber-table select:disabled { opacity: 1; color: var(--text-secondary); -webkit-text-fill-color: var(--text-secondary); }
 .chamber-row-actions { display: flex; justify-content: center; gap: 6px; }
 .chamber-row-action { width: 42px; height: 42px; display: grid; place-items: center; border: 1px solid; border-radius: 8px; cursor: pointer; }
@@ -1448,6 +1455,10 @@ input[type="time"] {
 .value-unit { display:flex; align-items:center; gap:10px; }
 .value-unit input { flex:1; min-width:0; }
 .value-unit select { flex:0 0 86px; width:86px; }
+#dosimetro-field .value-unit { gap:6px; }
+#dosimetro-field .value-unit select { flex:0 0 54px; width:54px; padding:10px 4px; }
+#alphae-humidity-protection-field .subsection-heading { margin:0; padding:0; border:0; }
+#alphae-humidity-protection-field.visible { gap:6px; }
 .value-unit .unit-symbol { white-space:nowrap; min-width:44px; }
 .physicochemical-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
 .water-subsection { border-left:3px solid var(--accent, #00b69e); padding:12px; margin-top:14px; background:rgba(0,182,158,.05); }
@@ -1455,6 +1466,7 @@ input[type="time"] {
 #agua-tipo-field.visible { border-left:3px solid #4ba8d6; padding-left:14px; }
 .equipment-row { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:14px; padding:12px 0; align-items:start; border-bottom:1px solid var(--border, #ddd); }
 .equipment-row .conditional-field { margin:0; }
+@media(max-width:480px) { .equipment-row:has(#dosimetro-field) { grid-template-columns:minmax(0,2fr) minmax(0,3fr); } }
 .water-art { color: #54b6e8; }
 .water-art svg { fill:none; stroke:currentColor; stroke-width:3; stroke-linecap:round; stroke-linejoin:round; }
 .form-screen[data-type="water"] .section-title { text-transform:uppercase; }

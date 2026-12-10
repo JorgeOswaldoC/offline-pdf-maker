@@ -9,8 +9,9 @@ const DecimalInput = (() => {
 
   function normalize(value) {
     const raw = String(value ?? '').trim();
-    const number = parse(raw);
-    return Number.isFinite(number) ? String(number) : raw;
+    // Keep the entered precision (including trailing zeros) and partial edits.
+    // Converting through Number would turn e.g. 0.130 into 0.13.
+    return raw.replace(',', '.');
   }
 
   function validate(input) {

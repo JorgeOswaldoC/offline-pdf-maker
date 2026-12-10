@@ -10,6 +10,8 @@
   let autoSaveTimer = null;
   let deferredInstallPrompt = null;
   let currentMenuCleanup = null;
+  let renderedRoute = null;
+  let collectionScrollY = 0;
 
   const TERRAIN_OPTIONS = [
     'Grava', 'Arena', 'Arcilla', 'Piedra arenisca', 'Travertino', 'Diorita',
@@ -75,8 +77,7 @@
   }
 
   function normalizeDecimalString(value) {
-    const parsed = RadonCalc.parseDecimal(value);
-    return Number.isFinite(parsed) ? String(parsed) : String(value ?? '').trim().replace(',', '.');
+    return DecimalInput.normalize(value);
   }
 
   function hasValidMeasurementDates(ficha) {
@@ -131,6 +132,7 @@
   }
 
   function navigate(path, params = {}) {
+    if (document.querySelector('.start-screen')) collectionScrollY = window.scrollY;
     const q = Object.entries(params).map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join('&');
     const target = q ? `${path}?${q}` : path;
     if (location.hash.slice(1) === target) render().catch(showStartupError);
@@ -141,10 +143,33 @@
     render().catch(showStartupError);
   });
 
+  // The router restores the collection selector itself; native restoration can
+  // otherwise run before its content exists, especially on mobile browsers.
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  window.addEventListener('scroll', () => {
+    if (renderedRoute && getRoute().path === 'start' && document.querySelector('.start-screen')) {
+      collectionScrollY = window.scrollY;
+    }
+  }, { passive: true });
+
   // =========================================
   // Main Render
   // =========================================
   async function render() {
+    const previousRoute = renderedRoute;
+    renderedRoute = null;
+    await renderScreen();
+    const route = getRoute();
+    const routeKey = JSON.stringify(route);
+    if (routeKey !== previousRoute) {
+      // Wait for the new screen's height before restoring a position.
+      await new Promise(requestAnimationFrame);
+      window.scrollTo({ top: route.path === 'start' ? collectionScrollY : 0, left: 0, behavior: 'instant' });
+    }
+    renderedRoute = routeKey;
+  }
+
+  async function renderScreen() {
     if (currentFichaId && document.querySelector('.form-screen')) await autoSave();
     currentFichaId = null;
     const { path, params } = getRoute();
@@ -219,7 +244,7 @@
   }
 
   function renderAbout() {
-    const url = new URL('Manual-Ficharium.pdf?v=74', document.baseURI).href;
+    const url = new URL('Manual-Ficharium.pdf?v=77', document.baseURI).href;
     const app = document.getElementById('app');
     app.innerHTML = `<main class="about-screen"><header class="experiment-header"><button class="btn-icon collection-back" type="button" data-about-back aria-label="Volver a la página principal">←</button><div class="experiment-header-copy"><div class="experiment-title">Sobre Ficharium</div><div class="header-subtitle">Manual de uso</div></div><a class="btn btn-ghost btn-sm" href="${url}" target="_blank" rel="noopener noreferrer">Abrir PDF</a></header><iframe class="about-document" src="${url}" title="Manual de Ficharium"></iframe></main>`;
     app.querySelector('[data-about-back]').addEventListener('click', () => navigate('start'));
